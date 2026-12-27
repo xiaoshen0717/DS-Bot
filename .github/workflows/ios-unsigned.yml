@@ -40,7 +40,10 @@ concurrency:
 jobs:
   build:
     name: Build unsigned arm64 .ipa
-    runs-on: macos-latest
+    # Intel macOS runner: 4 vCPU / 14 GB, and far shorter queue times than the
+    # M1 (arm64) runners, which often fail with "not acquired by Runner".
+    # Cross-compiling still produces a pure arm64 iphoneos binary.
+    runs-on: macos-15-intel
     timeout-minutes: 120
     env:
       LANG: en_US.UTF-8
