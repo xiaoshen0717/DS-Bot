@@ -39,7 +39,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: ios-unsigned-ipa
+  # One queued run per runner label: rerunning the same label cancels the older
+  # attempt, while different labels can wait for a runner in parallel
+  # (GitHub's macOS pool is capacity-constrained; whichever label gets a runner
+  # first produces the .ipa).
+  group: ios-unsigned-ipa-${{ inputs.runner || 'macos-15-intel' }}
   cancel-in-progress: true
 
 jobs:
