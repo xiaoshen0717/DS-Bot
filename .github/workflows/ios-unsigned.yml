@@ -14,6 +14,11 @@ on:
         required: false
         default: ''
         type: string
+      runner:
+        description: 'macOS runner label. GitHub has a known macOS capacity shortage; if the run stays queued for ~15 min and fails with "not acquired by Runner", rerun with macos-26, macos-26-intel or macos-latest'
+        required: false
+        default: 'macos-15-intel'
+        type: string
       bundle_id:
         description: 'Unique iOS bundle id for sideloading, e.g. com.yourname.dsbot (empty = upstream io.github.fei2411.dsbot)'
         required: false
@@ -40,10 +45,12 @@ concurrency:
 jobs:
   build:
     name: Build unsigned arm64 .ipa
-    # Intel macOS runner: 4 vCPU / 14 GB, and far shorter queue times than the
-    # M1 (arm64) runners, which often fail with "not acquired by Runner".
-    # Cross-compiling still produces a pure arm64 iphoneos binary.
-    runs-on: macos-15-intel
+    # Any macOS runner cross-compiles a pure arm64 iphoneos binary.
+    # GitHub's hosted macOS pools have a known capacity shortage (Nov-Dec 2026):
+    # jobs may sit queued for 15 min and fail with "not acquired by Runner".
+    # If that happens, just rerun and switch the `runner` input to another label:
+    # macos-15-intel (default, 4 vCPU / 14 GB), macos-26, macos-26-intel, macos-latest.
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 120
     env:
       LANG: en_US.UTF-8
